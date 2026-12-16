@@ -49,12 +49,6 @@ export default function RegisterPage() {
       return;
     }
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    if (!apiUrl) {
-      setError("Image upload is not configured. Please try using an image URL.");
-      return;
-    }
-
     setError("");
     setIsUploading(true);
 
@@ -69,7 +63,7 @@ export default function RegisterPage() {
         reader.readAsDataURL(file);
       });
 
-      const response = await fetch(`${apiUrl}/api/upload/image`, {
+      const response = await fetch("/api/upload/image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image: dataUrl, contentType: file.type }),

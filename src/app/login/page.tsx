@@ -7,6 +7,7 @@ import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GoogleLoginButton from "@/components/auth/google-login-button";
 import { authClient } from "@/lib/auth-client";
+import { getPostAuthPath, getUserRole } from "@/lib/auth-navigation";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,7 +34,10 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      const sessionResult = await authClient.getSession();
+      const role = getUserRole(sessionResult.data?.user);
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      router.push(getPostAuthPath(role, redirect));
     } catch {
       setError("Unable to sign in. Please check your details and try again.");
     } finally {

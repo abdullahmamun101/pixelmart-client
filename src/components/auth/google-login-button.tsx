@@ -12,7 +12,7 @@ export default function GoogleLoginButton() {
     try {
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: window.location.origin,
+        callbackURL: `${window.location.origin}/auth/callback${window.location.search}`,
       });
 
       if (result.error) {
