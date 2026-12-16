@@ -2,8 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { FormEvent, useRef, useState } from "react";
+import {
+  Eye,
+  EyeOff,
+  ImagePlus,
+  Link2,
+  LoaderCircle,
+  LockKeyhole,
+  Mail,
+  Upload,
+  UserRound,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GoogleLoginButton from "@/components/auth/google-login-button";
 import { authClient } from "@/lib/auth-client";
@@ -17,7 +28,82 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [profileImageUrl, setProfileImageUrl] = useState("");
   const [error, setError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    if (!("image/jpeg" === file.type || "image/png" === file.type || "image/webp" === file.type)) {
+      setError("Please choose a JPG, PNG, or WEBP image.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image size must be 5 MB or less.");
+      return;
+    }
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiUrl) {
+      setError("Image upload is not configured. Please try using an image URL.");
+      return;
+    }
+
+    setError("");
+    setIsUploading(true);
+
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") resolve(reader.result);
+          else reject(new Error("Unable to read the selected image."));
+        };
+        reader.onerror = () => reject(new Error("Unable to read the selected image."));
+        reader.readAsDataURL(file);
+      });
+
+      const response = await fetch(`${apiUrl}/api/upload/image`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl, contentType: file.type }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        url?: string;
+        message?: string;
+      };
+
+      if (!response.ok || !result.url) {
+        throw new Error(result.message || "Unable to upload the selected image.");
+      }
+
+      setProfileImageUrl(result.url);
+    } catch (uploadError) {
+      setError(
+        uploadError instanceof Error
+          ? uploadError.message
+          : "Unable to upload the selected image.",
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleImageUrlChange = (value: string) => {
+    setProfileImageUrl(value);
+    setError("");
+  };
+
+  const removeProfileImage = () => {
+    setProfileImageUrl("");
+    setError("");
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -43,6 +129,19 @@ export default function RegisterPage() {
       return;
     }
 
+    if (profileImageUrl.trim()) {
+      try {
+        const imageUrl = new URL(profileImageUrl.trim());
+        if (imageUrl.protocol !== "http:" && imageUrl.protocol !== "https:") {
+          setError("Profile photo URL must start with http:// or https://.");
+          return;
+        }
+      } catch {
+        setError("Please enter a valid profile photo URL.");
+        return;
+      }
+    }
+
     setIsLoading(true);
 
     try {
@@ -50,6 +149,7 @@ export default function RegisterPage() {
         name,
         email,
         password,
+        image: profileImageUrl.trim() || undefined,
         callbackURL: window.location.origin,
       });
 
@@ -138,6 +238,81 @@ export default function RegisterPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <label htmlFor="profile-image-url" className="text-sm font-medium text-card-foreground">
+                  Profile Photo
+                </label>
+                <div className="flex gap-2">
+                  <div className="relative min-w-0 flex-1">
+                    <Link2
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <input
+                      id="profile-image-url"
+                      name="profileImageUrl"
+                      type="url"
+                      value={profileImageUrl}
+                      onChange={(event) => handleImageUrlChange(event.target.value)}
+                      placeholder="Paste image URL"
+                      className="h-11 w-full rounded-xl border border-input bg-input/20 pl-10 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-11 shrink-0 px-3"
+                    aria-label="Upload profile photo"
+                  >
+                    {isUploading ? (
+                      <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="size-4" aria-hidden="true" />
+                    )}
+                    <span className="sr-only sm:not-sr-only sm:ml-2">Upload</span>
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Use a URL or upload a JPG, PNG, or WEBP image up to 5 MB.
+                </p>
+
+                {profileImageUrl ? (
+                  <div className="relative mt-3 flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-2">
+                    <img
+                      src={profileImageUrl}
+                      alt="Profile photo preview"
+                      className="size-14 rounded-lg object-cover"
+                    />
+                    <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      {profileImageUrl}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={removeProfileImage}
+                      aria-label="Remove profile photo"
+                      className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+                    <ImagePlus className="size-4" aria-hidden="true" />
+                    <span>Your profile photo preview will appear here.</span>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2">
                 <label htmlFor="name" className="text-sm font-medium text-card-foreground">
                   Full Name
