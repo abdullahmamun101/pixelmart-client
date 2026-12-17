@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function PaymentFailedPage() { return <main className="mx-auto max-w-2xl px-4 py-20 text-center"><h1 className="text-3xl font-semibold text-destructive">Payment failed</h1><p className="mt-3 text-muted-foreground">Your payment was not completed. You have not received a download.</p><Link href="/checkout" className="mt-6 inline-block underline">Return to checkout</Link></main>; }
