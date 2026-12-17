@@ -1,69 +1,25 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-background font-sans">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-card text-card-foreground sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-foreground">
-            To get started, edit the{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-muted-foreground">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-primary hover:text-primary/80"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-primary hover:text-primary/80"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-primary-foreground transition-colors hover:bg-primary/80 md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-border px-5 transition-colors hover:bg-muted hover:text-foreground md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
-}
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { ArrowRight, Download, LockKeyhole, Sparkles, Wrench } from "lucide-react";
+import MarketplaceSearch from "@/components/marketplace/marketplace-search";
+import ProductCard, { type PublicProduct } from "@/components/marketplace/product-card";
+import { toast } from "sonner";
+
+type Creator = { id: string; name: string; image?: string; publishedProductCount: number };
+type Review = { id: string; name: string; rating: number; comment: string; product: { id: string; name: string } | null };
+type HomeData = { featuredProducts: PublicProduct[]; trendingProducts: PublicProduct[]; recentlyAdded: PublicProduct[]; featuredCreators: Creator[]; reviews: Review[] };
+async function read(response: Response) { const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.message || "Unable to load marketplace."); return body; }
+
+export default function Home() { const [data, setData] = useState<HomeData | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); useEffect(() => { void (async () => { try { setData(await read(await fetch("/api/home"))); } catch (loadError) { setError(loadError instanceof Error ? loadError.message : "Unable to load marketplace."); toast.error(loadError instanceof Error ? loadError.message : "Unable to load marketplace."); } finally { setLoading(false); } })(); }, []); return <div><Hero />{loading ? <HomeSkeleton /> : error ? <div className="mx-auto max-w-7xl px-4 py-20 text-center text-destructive">{error}</div> : data ? <main className="mx-auto max-w-7xl space-y-20 px-4 py-16 sm:px-6 lg:px-10"><ProductSection title="Featured products" description="Handpicked assets with polished details and practical value." products={data.featuredProducts} /><ProductSection title="Trending now" description="What the PixelMart community is exploring." products={data.trendingProducts} /><CreatorSection creators={data.featuredCreators} /><WhySection /><ReviewSection reviews={data.reviews} /><ProductSection title="Recently added" description="Fresh resources from independent creators." products={data.recentlyAdded} /><HowItWorks /></main> : null}</div>; }
+function Hero() { return <section className="overflow-hidden bg-muted/40 px-4 py-16 sm:px-6 lg:px-10 lg:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]"><motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}><div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Sparkles className="size-3.5" />Digital assets for ambitious makers</div><h1 className="mt-6 max-w-2xl text-5xl font-semibold tracking-tight sm:text-6xl lg:text-7xl">Build better with <span className="text-muted-foreground">the right assets.</span></h1><p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">Discover templates, UI kits, source code, graphics, and practical resources made by independent creators.</p><MarketplaceSearch className="mt-8 max-w-xl" /><Link href="/products" className="mt-5 inline-flex items-center gap-2 text-sm font-medium hover:underline">Explore all products <ArrowRight className="size-4" /></Link></motion.div><motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1 }} className="relative min-h-[22rem]"><div className="absolute inset-8 rounded-[2rem] bg-foreground shadow-2xl shadow-foreground/20" /><PreviewTile className="absolute left-0 top-10 rotate-[-7deg]" label="UI Kits" icon="✦" /><PreviewTile className="absolute right-0 top-2 rotate-[7deg]" label="Source Code" icon="{/}" /><PreviewTile className="absolute bottom-4 left-1/4 rotate-[3deg]" label="Graphics" icon="◌" /><div className="absolute bottom-9 right-5 rounded-2xl border border-background/20 bg-background/10 px-4 py-3 text-xs text-background/80 backdrop-blur"><span className="block text-background">Made for momentum</span><span>14 curated categories</span></div></motion.div></div></section>; }
+function PreviewTile({ className, label, icon }: { className: string; label: string; icon: string }) { return <div className={`w-40 rounded-2xl border border-border bg-card p-4 shadow-xl sm:w-48 ${className}`}><div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-muted text-4xl font-semibold text-muted-foreground">{icon}</div><p className="mt-3 text-sm font-semibold">{label}</p><p className="mt-1 text-xs text-muted-foreground">Ready to customize</p></div>; }
+function ProductSection({ title, description, products }: { title: string; description: string; products: PublicProduct[] }) { return <section><div className="flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-3xl font-semibold tracking-tight">{title}</h2><p className="mt-2 text-muted-foreground">{description}</p></div><Link href="/products" className="inline-flex items-center gap-1 text-sm font-medium hover:underline">View all <ArrowRight className="size-4" /></Link></div>{products.length ? <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <EmptySection text="No approved products yet." />}</section>; }
+function CreatorSection({ creators }: { creators: Creator[] }) { return <section><h2 className="text-3xl font-semibold tracking-tight">Featured creators</h2><p className="mt-2 text-muted-foreground">Meet the people making the marketplace better.</p>{creators.length ? <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{creators.map((creator) => <Link key={creator.id} href={`/sellers/${creator.id}`} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 transition-transform hover:-translate-y-1"><div className="flex size-14 items-center justify-center overflow-hidden rounded-full bg-muted text-xl font-semibold">{creator.image ? <img src={creator.image} alt="" className="h-full w-full object-cover" /> : creator.name.slice(0, 1)}</div><div><h3 className="font-semibold">{creator.name}</h3><p className="mt-1 text-sm text-muted-foreground">{creator.publishedProductCount} published product{creator.publishedProductCount === 1 ? "" : "s"}</p></div></Link>)}</div> : <EmptySection text="Creators will appear here after publishing approved products." />}</section>; }
+function WhySection() { const items = [[LockKeyhole, "Secure purchases", "Clear product information and protected delivery flows."], [Download, "Instant downloads", "Get access to your approved digital purchases without friction."], [Wrench, "Creator tools", "A focused workspace for creators to publish and grow."], [Sparkles, "Transparent information", "See pricing, file type, ratings, and creator details upfront."]]; return <section className="rounded-3xl bg-foreground p-7 text-background sm:p-10"><h2 className="text-3xl font-semibold">Why choose PixelMart?</h2><div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{items.map(([Icon, title, text]) => { const FeatureIcon = Icon as typeof LockKeyhole; return <div key={String(title)}><FeatureIcon className="size-5 text-background/70" /><h3 className="mt-4 font-semibold">{String(title)}</h3><p className="mt-2 text-sm leading-6 text-background/65">{String(text)}</p></div>; })}</div></section>; }
+function ReviewSection({ reviews }: { reviews: Review[] }) { return <section><h2 className="text-3xl font-semibold tracking-tight">Customer reviews</h2><p className="mt-2 text-muted-foreground">Real feedback from the PixelMart community.</p>{reviews.length ? <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{reviews.map((review) => <article key={review.id} className="rounded-2xl border border-border bg-card p-5"><p className="text-sm text-amber-600">{"★".repeat(Math.max(0, Math.min(5, review.rating)))}</p><p className="mt-4 text-sm leading-6 text-muted-foreground">“{review.comment}”</p><p className="mt-5 text-sm font-semibold">{review.name}</p>{review.product ? <Link href={`/products/${review.product.id}`} className="mt-1 block text-xs text-muted-foreground hover:underline">{review.product.name}</Link> : null}</article>)}</div> : <EmptySection text="Customer reviews will appear here after real purchases and reviews." />}</section>; }
+function HowItWorks() { return <section><div className="text-center"><h2 className="text-3xl font-semibold tracking-tight">How it works</h2><p className="mt-2 text-muted-foreground">A simple path from discovery to making.</p></div><div className="mt-8 grid gap-4 md:grid-cols-3">{[["01", "Discover", "Search and compare useful digital assets from independent creators."], ["02", "Choose", "Review the details, previews, ratings, and creator information."], ["03", "Create", "Use your new asset to move your next idea forward."]].map(([number, title, text]) => <div key={number} className="rounded-2xl border border-border p-6"><span className="text-sm font-semibold text-muted-foreground">{number}</span><h3 className="mt-8 text-xl font-semibold">{title}</h3><p className="mt-2 leading-6 text-muted-foreground">{text}</p></div>)}</div></section>; }
+function EmptySection({ text }: { text: string }) { return <div className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{text}</div>; }
+function HomeSkeleton() { return <main className="mx-auto max-w-7xl space-y-12 px-4 py-16 sm:px-6 lg:px-10"><div className="h-8 w-56 animate-pulse rounded bg-muted" /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, index) => <div key={index} className="h-80 animate-pulse rounded-2xl bg-muted" />)}</div></main>; }
