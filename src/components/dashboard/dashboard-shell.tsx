@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, Store, UserCircle, X } from "lucide-react";
+import { Menu, Store, Tags, UserCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath, getUserRole, type UserRole } from "@/lib/auth-navigation";
@@ -83,6 +83,7 @@ export default function DashboardShell({ requiredRole, children }: { requiredRol
               <Store className="size-4" aria-hidden="true" />
               {roleLabels[role]} Dashboard
             </Link>
+            {role === "admin" && <Link href="/dashboard/admin/categories" onClick={() => setIsMenuOpen(false)} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${pathname === "/dashboard/admin/categories" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}><Tags className="size-4" aria-hidden="true" />Categories</Link>}
             <Link href="/" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">Back to marketplace</Link>
           </nav>
         </aside>
