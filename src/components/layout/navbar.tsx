@@ -206,6 +206,7 @@ function AuthenticatedActions({
           {dashboardLabel}
         </Link>
       ) : null}
+      <Link href="/profile" className={mobile ? "rounded-2xl px-4 py-3 text-sm font-medium text-background/80 transition-colors hover:bg-background/10 hover:text-background" : "rounded-full px-3 py-2 text-xs font-medium text-background/80 transition-colors hover:bg-background/10 hover:text-background"}>Profile</Link>
       <div className={mobile ? "flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium text-background" : "flex items-center gap-2 px-2 text-xs font-medium text-background"}>
         {image ? <img src={image} alt="" className="size-7 rounded-full object-cover" /> : <UserCircle className="size-7 text-background/70" aria-hidden="true" />}
         <span className="max-w-40 truncate">{name}</span>
