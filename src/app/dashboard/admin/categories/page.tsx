@@ -35,7 +35,21 @@ export default function CategoriesPage() {
     }
   }, []);
 
-  useEffect(() => { void loadCategories(); }, [loadCategories]);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await fetch("/api/admin/categories", { credentials: "include" });
+        const body = await readResponse(response);
+        if (!cancelled) setCategories(body.categories || []);
+      } catch (loadError) {
+        if (!cancelled) setError(loadError instanceof Error ? loadError.message : "Unable to load categories.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const submitCategory = async (event: FormEvent) => {
     event.preventDefault();

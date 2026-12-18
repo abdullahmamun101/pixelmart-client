@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,21 +23,22 @@ export default function BecomeSellerPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState({ storeName: "", storeDescription: "", phone: "", portfolioUrl: "" });
 
-  const loadApplication = useCallback(async () => {
-    try {
-      const response = await fetch("/api/seller-application", { credentials: "include" });
-      const body = await parseResponse(response);
-      setApplication(body.application || null);
-      if (body.application) setForm({ storeName: body.application.storeName, storeDescription: body.application.storeDescription, phone: body.application.phone, portfolioUrl: body.application.portfolioUrl || "" });
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Unable to load your application.");
-    } finally { setIsLoading(false); }
-  }, []);
-
   useEffect(() => {
+    let cancelled = false;
     if (!sessionPending && !session) router.replace(`/login?redirect=${encodeURIComponent("/become-seller")}`);
-    if (session) void loadApplication();
-  }, [loadApplication, router, session, sessionPending]);
+    if (session) void (async () => {
+      try {
+        const response = await fetch("/api/seller-application", { credentials: "include" });
+        const body = await parseResponse(response);
+        if (cancelled) return;
+        setApplication(body.application || null);
+        if (body.application) setForm({ storeName: body.application.storeName, storeDescription: body.application.storeDescription, phone: body.application.phone, portfolioUrl: body.application.portfolioUrl || "" });
+      } catch (loadError) {
+        if (!cancelled) setError(loadError instanceof Error ? loadError.message : "Unable to load your application.");
+      } finally { if (!cancelled) setIsLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [router, session, sessionPending]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setIsSaving(true); setError("");
