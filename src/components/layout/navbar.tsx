@@ -30,7 +30,8 @@ export default function Navbar() {
   const user = session?.user;
   const role = user ? (user as typeof user & { role?: string }).role : undefined;
   const dashboardNavigation = getDashboardNavigation(role);
-  const canBecomeSeller = role === "buyer";
+  const canBecomeSeller = !user || role === "buyer";
+  const becomeSellerHref = user ? "/become-seller" : "/login?redirect=%2Fbecome-seller";
 
   return (
     <header className="sticky top-0 z-40 bg-muted/80 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-muted/70 sm:px-6 lg:px-10">
@@ -61,7 +62,7 @@ export default function Navbar() {
           </Link>
           {canBecomeSeller ? (
             <Link
-              href="/become-seller"
+              href={becomeSellerHref}
               className="rounded-full px-3 py-2 text-xs font-medium text-background/75 transition-colors hover:bg-background/10 hover:text-background"
             >
               Become a Seller
@@ -119,7 +120,7 @@ export default function Navbar() {
               Explore Products
             </Link>
             {canBecomeSeller ? (
-              <Link href="/become-seller" onClick={closeMenu} className="rounded-2xl px-4 py-3 text-sm font-medium text-background/80 transition-colors hover:bg-background/10 hover:text-background">
+              <Link href={becomeSellerHref} onClick={closeMenu} className="rounded-2xl px-4 py-3 text-sm font-medium text-background/80 transition-colors hover:bg-background/10 hover:text-background">
                 Become a Seller
               </Link>
             ) : null}

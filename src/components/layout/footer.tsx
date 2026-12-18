@@ -30,6 +30,8 @@ export default function Footer() {
           <FooterColumn title="Explore">
             <FooterLink href="/">Home</FooterLink>
             <FooterLink href="/products">Explore Products</FooterLink>
+            <FooterLink href="/about">About</FooterLink>
+            <FooterLink href="/contact">Contact</FooterLink>
             {role === "buyer" ? <FooterLink href="/become-seller">Become a Seller</FooterLink> : null}
           </FooterColumn>
 
@@ -52,8 +54,8 @@ export default function Footer() {
         <div className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">© 2026 PixelMart. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5 text-xs">
-            <span className="text-muted-foreground">Privacy Policy unavailable</span>
-            <span className="text-muted-foreground">Terms &amp; Conditions unavailable</span>
+            <Link href="/privacy-policy" className="text-muted-foreground transition-colors hover:text-foreground">Privacy Policy</Link>
+            <Link href="/terms-and-conditions" className="text-muted-foreground transition-colors hover:text-foreground">Terms &amp; Conditions</Link>
           </div>
         </div>
 
@@ -83,7 +85,6 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link href={href} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
       {children}
-      <ArrowUpRight className="size-3" aria-hidden="true" />
     </Link>
   );
 }
