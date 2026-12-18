@@ -39,7 +39,7 @@ export default function Navbar() {
         <Link
           href="/"
           onClick={closeMenu}
-          className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-background transition-opacity hover:opacity-80 sm:text-base"
+          className="font-display flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-background transition-opacity hover:opacity-80 sm:text-base"
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Sparkles className="size-4" aria-hidden="true" />

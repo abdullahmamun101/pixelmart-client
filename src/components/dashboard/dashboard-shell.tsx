@@ -66,7 +66,7 @@ export default function DashboardShell({ requiredRole, children }: { requiredRol
             <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setIsMenuOpen((open) => !open)} aria-label="Toggle dashboard navigation">
               {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
             </Button>
-            <Link href={dashboardPath || "/"} className="text-lg font-semibold tracking-tight">PixelMart</Link>
+            <Link href={dashboardPath || "/"} className="font-display text-lg font-semibold tracking-tight">PixelMart</Link>
           </div>
           <div className="flex items-center gap-3 text-sm">
             {session.user.image ? <img src={session.user.image} alt="" className="size-8 rounded-full object-cover" /> : <UserCircle className="size-8 text-muted-foreground" aria-hidden="true" />}

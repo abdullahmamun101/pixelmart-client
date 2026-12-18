@@ -16,7 +16,7 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-7xl px-6 pb-0 pt-12 sm:px-10 lg:px-16 lg:pt-16">
         <div className="grid gap-10 border-b border-border pb-12 md:grid-cols-[1.3fr_0.7fr_0.7fr_0.7fr] lg:gap-16">
           <div className="max-w-sm">
-            <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground hover:text-primary">
+            <Link href="/" className="font-display inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground hover:text-primary">
               <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <span className="text-sm">✦</span>
               </span>
