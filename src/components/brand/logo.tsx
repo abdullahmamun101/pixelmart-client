@@ -21,7 +21,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className, showName = true }: { className?: string; showName?: boolean }) {
   return (
-    <Link href="/" aria-label="PixelMart home" className={`inline-flex items-center gap-2 text-foreground ${className ?? ""}`}>
+    <Link href="/" aria-label="PixelMart home" className={`inline-flex items-center gap-2 ${className ?? ""}`}>
       <LogoMark className="size-8" />
       {showName && <span className="font-display text-xl font-bold tracking-tight">PixelMart</span>}
     </Link>
