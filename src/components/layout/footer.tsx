@@ -3,88 +3,20 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath, getUserRole } from "@/lib/auth-navigation";
 import { siteConfig } from "@/lib/site-config";
+import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 
 export default function Footer() {
   const { data: session } = authClient.useSession();
-  const role = session?.user
-    ? (session.user as typeof session.user & { role?: string }).role
-    : undefined;
-
-  return (
-    <footer className="overflow-hidden border-t border-border bg-background text-foreground">
-      <div className="mx-auto w-full max-w-7xl px-6 pb-0 pt-12 sm:px-10 lg:px-16 lg:pt-16">
-        <div className="grid gap-10 border-b border-border pb-12 md:grid-cols-[1.3fr_0.7fr_0.7fr_0.7fr] lg:gap-16">
-          <div className="max-w-sm">
-            <Link href="/" className="font-display inline-flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground hover:text-primary">
-              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <span className="text-sm">✦</span>
-              </span>
-              PixelMart
-            </Link>
-            <p className="mt-5 text-sm leading-6 text-muted-foreground">
-              A digital marketplace for creators, makers, and people who build what&apos;s next.
-            </p>
-          </div>
-
-          <FooterColumn title="Explore">
-            <FooterLink href="/">Home</FooterLink>
-            <FooterLink href="/products">Explore Products</FooterLink>
-            <FooterLink href="/about">About</FooterLink>
-            <FooterLink href="/contact">Contact</FooterLink>
-            {role === "buyer" ? <FooterLink href="/become-seller">Become a Seller</FooterLink> : null}
-          </FooterColumn>
-
-          <FooterColumn title="Account">
-            <FooterLink href="/login">Login</FooterLink>
-            <FooterLink href="/register">Register</FooterLink>
-            {role === "admin" ? <FooterLink href="/dashboard/admin">Dashboard</FooterLink> : role === "seller" ? <FooterLink href="/dashboard/seller">Dashboard</FooterLink> : role === "buyer" ? <FooterLink href="/dashboard/buyer">Dashboard</FooterLink> : null}
-            <FooterLink href="/privacy-policy">Privacy Policy</FooterLink>
-            <FooterLink href="/terms-and-conditions">Terms &amp; Conditions</FooterLink>
-          </FooterColumn>
-
-          <FooterColumn title="Contact & Social">
-            <FooterLink href="/contact">{siteConfig.contact.email}</FooterLink>
-            <FooterLink href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phone}</FooterLink>
-            <span className="text-sm text-muted-foreground">{siteConfig.contact.address}</span>
-            <div className="flex items-center gap-3 pt-1">{siteConfig.socialLinks.map((social) => <a key={social.label} href={social.href} target="_blank" rel="noreferrer" aria-label={social.label} className="text-sm text-muted-foreground hover:text-foreground">{social.label === "X" ? <XLogo /> : social.label}</a>)}</div>
-          </FooterColumn>
-        </div>
-
-        <div className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">© 2026 PixelMart. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-5 text-xs">
-            <Link href="/privacy-policy" className="text-muted-foreground transition-colors hover:text-foreground">Privacy Policy</Link>
-            <Link href="/terms-and-conditions" className="text-muted-foreground transition-colors hover:text-foreground">Terms &amp; Conditions</Link>
-          </div>
-        </div>
-
-        <div className="mt-12 flex items-end justify-between gap-4 overflow-hidden lg:mt-16">
-          <p className="whitespace-nowrap text-[clamp(4rem,17vw,15rem)] font-semibold leading-[0.72] tracking-[-0.09em] text-foreground">
-            PIXELMART
-          </p>
-          <ArrowUpRight className="mb-2 size-8 shrink-0 text-muted-foreground sm:size-12" aria-hidden="true" />
-        </div>
-      </div>
-    </footer>
-  );
+  const user = session?.user;
+  const role = getUserRole(user);
+  const dashboardPath = getDashboardPath(role);
+  return <footer className="mt-20 overflow-hidden rounded-t-[2.5rem] bg-sidebar text-sidebar-foreground"><div className="mx-auto w-full max-w-7xl px-6 pt-14 sm:px-10 lg:px-16"><RevealGroup className="grid gap-12 pb-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]"><RevealItem className="max-w-sm"><Logo /><p className="mt-5 text-sm leading-6 text-sidebar-foreground/65">A digital marketplace for creators, makers, and people who build what&apos;s next.</p><Link href="/products" className={`${buttonVariants({ size: "lg" })} mt-6`}>Explore Products<ArrowUpRight aria-hidden="true" /></Link></RevealItem><RevealItem><FooterColumn title="Explore"><FooterLink href="/">Home</FooterLink><FooterLink href="/products">Explore Products</FooterLink><FooterLink href="/about">About</FooterLink><FooterLink href="/contact">Contact</FooterLink>{role === "buyer" ? <FooterLink href="/become-seller">Become a Seller</FooterLink> : null}</FooterColumn></RevealItem><RevealItem><FooterColumn title="Account">{user ? <>{dashboardPath ? <FooterLink href={dashboardPath}>Dashboard</FooterLink> : null}<FooterLink href="/profile">Profile</FooterLink></> : <><FooterLink href="/login">Login</FooterLink><FooterLink href="/register">Register</FooterLink></>}<FooterLink href="/privacy-policy">Privacy Policy</FooterLink><FooterLink href="/terms-and-conditions">Terms &amp; Conditions</FooterLink></FooterColumn></RevealItem><RevealItem><FooterColumn title="Contact & Social"><FooterLink href="/contact">{siteConfig.contact.email}</FooterLink><FooterLink href={`tel:${siteConfig.contact.phone}`}>{siteConfig.contact.phone}</FooterLink><span className="text-sm text-sidebar-foreground/65">{siteConfig.contact.address}</span><div className="flex flex-wrap items-center gap-2 pt-2">{siteConfig.socialLinks.map((social) => <a key={social.label} href={social.href} target="_blank" rel="noreferrer" aria-label={social.label} className="inline-flex h-9 items-center justify-center rounded-full border border-sidebar-border px-3.5 text-xs font-medium text-sidebar-foreground/80 transition-all hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground">{social.label === "X" ? <XLogo /> : social.label}</a>)}</div></FooterColumn></RevealItem></RevealGroup><div className="flex flex-col gap-4 border-t border-sidebar-border pt-6 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs text-sidebar-foreground/55">© 2026 PixelMart. All rights reserved.</p><div className="flex flex-wrap items-center gap-5 text-xs"><Link href="/privacy-policy" className="text-sidebar-foreground/55 transition-colors hover:text-primary">Privacy Policy</Link><Link href="/terms-and-conditions" className="text-sidebar-foreground/55 transition-colors hover:text-primary">Terms &amp; Conditions</Link></div></div><div className="mt-10 select-none" aria-hidden="true"><svg viewBox="0 0 900 130" className="font-display block w-full text-sidebar-foreground" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="pixelmart-wordmark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity="0.95" /><stop offset="1" stopColor="currentColor" stopOpacity="0.08" /></linearGradient></defs><text x="0" y="150" fontSize="150" fontWeight="800" textLength="900" lengthAdjust="spacingAndGlyphs" fill="url(#pixelmart-wordmark)">PIXELMART</text></svg></div></div></footer>;
 }
 
 function XLogo() { return <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current"><path d="M18.244 2H21.5l-7.11 8.13L22.75 22h-6.57l-5.145-6.72L5.16 22H1.9l7.6-8.69L1.5 2h6.74l4.65 6.15L18.244 2Zm-1.15 17.84h1.82L7.23 4.05H5.28l11.814 15.79Z" /></svg>; }
-
-function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground">{title}</p>
-      <div className="flex flex-col items-start gap-2">{children}</div>
-    </div>
-  );
-}
-
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-      {children}
-    </Link>
-  );
-}
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) { return <div className="flex flex-col gap-4"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{title}</p><div className="flex flex-col items-start gap-2.5">{children}</div></div>; }
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) { return <Link href={href} className="inline-flex items-center text-sm text-sidebar-foreground/65 transition-all hover:translate-x-1 hover:text-primary">{children}</Link>; }
