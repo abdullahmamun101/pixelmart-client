@@ -1,2 +1,25 @@
+"use client";
 import Link from "next/link";
-export default function PaymentFailedPage() { return <main className="mx-auto max-w-2xl px-4 py-20 text-center"><h1 className="text-3xl font-semibold text-destructive">Payment failed</h1><p className="mt-3 text-muted-foreground">Your payment was not completed. You have not received a download.</p><Link href="/checkout" className="mt-6 inline-block underline">Return to checkout</Link></main>; }
+import { XCircle } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { ResultCard } from "@/components/shop/checkout-ui";
+
+export default function PaymentFailedPage() {
+  return (
+    <ResultCard
+      tone="error"
+      icon={XCircle}
+      title="Payment failed"
+      description="Your payment was not completed. You have not received a download."
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <Link href="/checkout" className={buttonVariants({ size: "lg" })}>
+          Return to checkout
+        </Link>
+        <Link href="/cart" className={buttonVariants({ size: "lg", variant: "outline" })}>
+          Back to cart
+        </Link>
+      </div>
+    </ResultCard>
+  );
+}
