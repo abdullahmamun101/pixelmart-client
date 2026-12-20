@@ -1,13 +1,39 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { StatusPage } from "@/components/layout/status-page";
 
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   useEffect(() => {
     console.error(error);
     toast.error("Something went wrong.");
   }, [error]);
 
-  return <main className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-foreground"><div><h1 className="text-3xl font-semibold">Something went wrong</h1><p className="mt-3 text-muted-foreground">Please try again.</p><button type="button" onClick={() => reset()} className="mt-6 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/80">Try again</button></div></main>;
+  return (
+    <StatusPage
+      icon="triangle-alert"
+      tone="danger"
+      title="Something went wrong"
+      description="Please try again."
+      detail={error.digest ? `Error ID: ${error.digest}` : undefined}
+    >
+      <Button type="button" size="lg" onClick={() => reset()}>
+        <RefreshCw aria-hidden="true" />
+        Try again
+      </Button>
+      <Link href="/" className={buttonVariants({ size: "lg", variant: "outline" })}>
+        Return Home
+      </Link>
+    </StatusPage>
+  );
 }
