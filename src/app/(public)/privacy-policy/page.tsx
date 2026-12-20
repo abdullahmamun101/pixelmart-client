@@ -1,3 +1,21 @@
-const sections = [{ title: "Information we collect", text: "We collect account details such as your name, email address, role, profile image, phone number, and bio. We also store product, order, review, download-access, and support information needed to operate the marketplace." }, { title: "How we use information", text: "We use information to provide accounts and dashboards, process purchases, deliver downloads, prevent abuse, support sellers and buyers, maintain records, and improve PixelMart. We do not use your payment card number as marketplace profile data." }, { title: "Payments and third parties", text: "Payments are processed through Stripe. Stripe and other service providers may process information according to their own terms and privacy policies. PixelMart does not expose Stripe secrets or raw card data through its API." }, { title: "Accounts and roles", text: "PixelMart accounts may have buyer, seller, or administrator roles. Access is limited by role. Accounts may be blocked for abuse, fraud, policy violations, or security concerns, and blocked accounts lose access to authenticated actions." }, { title: "Your choices and security", text: "You may update permitted profile information from your profile page. We use session-based authentication and access controls, but no online service can promise absolute security. Contact PixelMart if you believe your account has been compromised." }];
-export default function PrivacyPolicyPage() { return <LegalPage title="Privacy Policy" intro="This policy explains the information PixelMart collects and how it is used to operate a digital marketplace.">{sections.map((section) => <section key={section.title}><h2 className="text-xl font-semibold">{section.title}</h2><p className="mt-3 leading-7 text-muted-foreground">{section.text}</p></section>)}<section><h2 className="text-xl font-semibold">Contact</h2><p className="mt-3 leading-7 text-muted-foreground">For privacy questions, contact PixelMart through the details on the Contact page.</p></section></LegalPage>; }
-function LegalPage({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) { return <article className="mx-auto max-w-3xl space-y-10 px-4 py-12 sm:px-6 lg:px-8"><header><p className="text-sm font-medium uppercase tracking-widest text-muted-foreground">PixelMart policy</p><h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1><p className="mt-4 leading-7 text-muted-foreground">{intro}</p></header><div className="space-y-8">{children}</div></article>; }
+import { LegalPage, type LegalSection } from "@/components/layout/legal-page";
+
+const sections: LegalSection[] = [
+  { id: "information", title: "Information we collect", body: "We collect account details such as your name, email address, role, profile image, phone number, and bio. We also store product, order, review, download-access, and support information needed to operate the marketplace." },
+  { id: "use", title: "How we use information", body: "We use information to provide accounts and dashboards, process purchases, deliver downloads, prevent abuse, support sellers and buyers, maintain records, and improve PixelMart. We do not use your payment card number as marketplace profile data." },
+  { id: "payments", title: "Payments and third parties", body: "Payments are processed through Stripe. Stripe and other service providers may process information according to their own terms and privacy policies. PixelMart does not expose Stripe secrets or raw card data through its API." },
+  { id: "accounts", title: "Accounts and roles", body: "PixelMart accounts may have buyer, seller, or administrator roles. Access is limited by role. Accounts may be blocked for abuse, fraud, policy violations, or security concerns, and blocked accounts lose access to authenticated actions." },
+  { id: "choices", title: "Your choices and security", body: "You may update permitted profile information from your profile page. We use session-based authentication and access controls, but no online service can promise absolute security. Contact PixelMart if you believe your account has been compromised." },
+  { id: "contact", title: "Contact", body: "For privacy questions, contact PixelMart through the details on the Contact page." },
+];
+
+export default function PrivacyPolicyPage() {
+  return (
+    <LegalPage
+      eyebrow="PixelMart policy"
+      title="Privacy Policy"
+      intro="This policy explains the information PixelMart collects and how it is used to operate a digital marketplace."
+      sections={sections}
+    />
+  );
+}
