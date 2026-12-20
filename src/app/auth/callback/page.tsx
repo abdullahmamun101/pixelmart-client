@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { LogoMark } from "@/components/brand/logo";
 import { authClient } from "@/lib/auth-client";
 import { getPostAuthPath, getUserRole } from "@/lib/auth-navigation";
 
@@ -39,6 +41,17 @@ export default function AuthCallbackPage() {
     };
   }, [router]);
 
-  return <div className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">Completing sign in...</div>;
+  return (
+    <div
+      className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background text-muted-foreground"
+      role="status"
+      aria-live="polite"
+    >
+      <LogoMark className="size-14 animate-pulse text-foreground" />
+      <span className="inline-flex items-center gap-2 text-sm">
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        Completing sign in...
+      </span>
+    </div>
+  );
 }
-
