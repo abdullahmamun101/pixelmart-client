@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadProduct, DownloadRequestError } from "@/lib/download";
 
-type DownloadButtonProps = { orderId: string; productId: string; productName: string; fileType?: string };
+type DownloadButtonProps = {
+  orderId: string;
+  productId: string;
+  productName: string;
+  fileType?: string;
+};
 
 function downloadError(error: unknown) {
   if (error instanceof DownloadRequestError) {
@@ -21,12 +27,33 @@ function downloadError(error: unknown) {
 
 export function DownloadButton({ orderId, productId, productName, fileType = "" }: DownloadButtonProps) {
   const [isDownloading, setIsDownloading] = useState(false);
+
   const startDownload = async () => {
     if (isDownloading) return;
     setIsDownloading(true);
-    try { await downloadProduct(orderId, productId, productName, fileType); toast.success("Download started."); }
-    catch (error) { toast.error(downloadError(error)); }
-    finally { setIsDownloading(false); }
+    try {
+      await downloadProduct(orderId, productId, productName, fileType);
+      toast.success("Download started.");
+    } catch (error) {
+      toast.error(downloadError(error));
+    } finally {
+      setIsDownloading(false);
+    }
   };
-  return <Button type="button" size="sm" disabled={isDownloading} onClick={() => void startDownload()}>{isDownloading ? "Preparing download..." : "Download"}</Button>;
+
+  return (
+    <Button type="button" size="sm" disabled={isDownloading} onClick={() => void startDownload()}>
+      {isDownloading ? (
+        <>
+          <Loader2 className="animate-spin" aria-hidden="true" />
+          Preparing...
+        </>
+      ) : (
+        <>
+          <Download aria-hidden="true" />
+          Download
+        </>
+      )}
+    </Button>
+  );
 }

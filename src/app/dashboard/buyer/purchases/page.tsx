@@ -2,9 +2,181 @@
 /* eslint-disable react-hooks/set-state-in-effect, react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/orders/download-button";
-type Order = { id: string; date: string; products: Array<{ productId: string; name: string; fileType?: string }>; total: number; paymentStatus: string; orderStatus: string };
-type Detail = Order & { transaction: { paymentStatus: string; paidAt: string | null; stripeSessionId: string | null; paymentIntentId: string | null; currency: string } };
-async function read(response: Response) { const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.message || "Something went wrong."); return body; }
-export default function BuyerPurchasesPage() { const [orders, setOrders] = useState<Order[]>([]); const [page, setPage] = useState(1); const [totalPages, setTotalPages] = useState(1); const [selected, setSelected] = useState<Detail | null>(null); const [loading, setLoading] = useState(true); const load = async () => { setLoading(true); try { const body = await read(await fetch(`/api/buyer/orders?page=${page}&pageSize=10`, { credentials: "include" })); setOrders(body.orders || []); setTotalPages(body.totalPages || 1); } catch (error) { toast.error(error instanceof Error ? error.message : "Unable to load purchases."); } finally { setLoading(false); } }; useEffect(() => { void load(); }, [page]); const showDetails = async (id: string) => { try { setSelected((await read(await fetch(`/api/buyer/orders/${id}`, { credentials: "include" }))).order); } catch (error) { toast.error(error instanceof Error ? error.message : "Unable to load order details."); } }; return <section className="space-y-6"><div><h1 className="text-3xl font-semibold tracking-tight">Purchases</h1><p className="mt-2 text-muted-foreground">Your paid and pending orders.</p></div>{loading ? <div className="rounded-xl border border-border p-8 text-center text-muted-foreground">Loading purchases...</div> : orders.length ? <div className="overflow-x-auto rounded-xl border border-border"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-muted/60"><tr><th className="px-4 py-3">Order</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Products</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Payment</th><th className="px-4 py-3">Status</th><th className="px-4 py-3" /></tr></thead><tbody className="divide-y divide-border">{orders.map((order) => <tr key={order.id}><td className="px-4 py-3 font-medium">{order.id.slice(-8)}</td><td className="px-4 py-3">{new Date(order.date).toLocaleDateString()}</td><td className="px-4 py-3">{order.products.map((product) => <div key={product.productId} className="flex items-center justify-between gap-3"><span>{product.name}</span>{order.orderStatus === "paid" ? <DownloadButton orderId={order.id} productId={product.productId} productName={product.name} fileType={product.fileType} /> : null}</div>)}</td><td className="px-4 py-3 font-medium">${order.total.toFixed(2)}</td><td className="px-4 py-3">{order.paymentStatus}</td><td className="px-4 py-3">{order.orderStatus}</td><td className="px-4 py-3"><Button type="button" size="sm" variant="outline" onClick={() => void showDetails(order.id)}>Details</Button></td></tr>)}</tbody></table></div> : <div className="rounded-xl border border-border p-10 text-center text-muted-foreground">No purchases found.</div>}<div className="flex items-center justify-center gap-3"><Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span><Button type="button" variant="outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next</Button></div>{selected ? <div className="rounded-xl border border-border bg-card p-6"><div className="flex items-start justify-between gap-3"><div><h2 className="text-xl font-semibold">Order details</h2><p className="mt-1 text-sm text-muted-foreground">{selected.id}</p></div><Button type="button" variant="ghost" onClick={() => setSelected(null)}>Close</Button></div><div className="mt-5 grid gap-3 text-sm sm:grid-cols-2"><p>Payment: {selected.transaction.paymentStatus}</p><p>Currency: {selected.transaction.currency}</p><p>Paid: {selected.transaction.paidAt ? new Date(selected.transaction.paidAt).toLocaleString() : "Not paid"}</p><p>Status: {selected.orderStatus}</p></div></div> : null}</section>; }
+import {
+  DetailList,
+  Dialog,
+  EmptyState,
+  PageHeader,
+  Pagination,
+  StatusBadge,
+  TBody,
+  THead,
+  Table,
+  TableSkeleton,
+  Td,
+  Th,
+  Tr,
+} from "@/components/dashboard/ui";
+
+type Order = {
+  id: string;
+  date: string;
+  products: Array<{ productId: string; name: string; fileType?: string }>;
+  total: number;
+  paymentStatus: string;
+  orderStatus: string;
+};
+type Detail = Order & {
+  transaction: {
+    paymentStatus: string;
+    paidAt: string | null;
+    stripeSessionId: string | null;
+    paymentIntentId: string | null;
+    currency: string;
+  };
+};
+
+async function read(response: Response) {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.message || "Something went wrong.");
+  return body;
+}
+
+export default function BuyerPurchasesPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [selected, setSelected] = useState<Detail | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const body = await read(
+        await fetch(`/api/buyer/orders?page=${page}&pageSize=10`, { credentials: "include" })
+      );
+      setOrders(body.orders || []);
+      setTotalPages(body.totalPages || 1);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to load purchases.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, [page]);
+
+  const showDetails = async (id: string) => {
+    try {
+      setSelected(
+        (await read(await fetch(`/api/buyer/orders/${id}`, { credentials: "include" }))).order
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to load order details.");
+    }
+  };
+
+  return (
+    <section>
+      <PageHeader description="Your paid and pending orders." />
+
+      {loading ? (
+        <TableSkeleton />
+      ) : orders.length ? (
+        <Table minWidth="min-w-[820px]">
+          <THead>
+            <Th>Order</Th>
+            <Th>Date</Th>
+            <Th>Products</Th>
+            <Th>Total</Th>
+            <Th>Payment</Th>
+            <Th>Status</Th>
+            <Th />
+          </THead>
+          <TBody>
+            {orders.map((order) => (
+              <Tr key={order.id}>
+                <Td>
+                  <span className="font-mono text-xs">#{order.id.slice(-8)}</span>
+                </Td>
+                <Td className="text-muted-foreground">
+                  {new Date(order.date).toLocaleDateString()}
+                </Td>
+                <Td>
+                  <div className="space-y-2">
+                    {order.products.map((product) => (
+                      <div
+                        key={product.productId}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <span className="font-medium">{product.name}</span>
+                        {order.orderStatus === "paid" ? (
+                          <DownloadButton
+                            orderId={order.id}
+                            productId={product.productId}
+                            productName={product.name}
+                            fileType={product.fileType}
+                          />
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </Td>
+                <Td className="font-display font-bold">${order.total.toFixed(2)}</Td>
+                <Td>
+                  <StatusBadge status={order.paymentStatus} />
+                </Td>
+                <Td>
+                  <StatusBadge status={order.orderStatus} />
+                </Td>
+                <Td>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void showDetails(order.id)}
+                  >
+                    Details
+                  </Button>
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </Table>
+      ) : (
+        <EmptyState
+          icon={ShoppingBag}
+          title="No purchases found"
+          text="Products you buy will appear here."
+        />
+      )}
+
+      <Pagination page={page} totalPages={totalPages} onPage={setPage} />
+
+      <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} title="Order details">
+        {selected ? (
+          <DetailList
+            items={[
+              ["Order ID", <span key="id" className="font-mono text-xs">{selected.id}</span>],
+              ["Payment", <StatusBadge key="payment" status={selected.transaction.paymentStatus} />],
+              ["Order status", <StatusBadge key="status" status={selected.orderStatus} />],
+              ["Currency", selected.transaction.currency.toUpperCase()],
+              ["Total", `$${selected.total.toFixed(2)}`],
+              [
+                "Paid",
+                selected.transaction.paidAt
+                  ? new Date(selected.transaction.paidAt).toLocaleString()
+                  : "Not paid",
+              ],
+            ]}
+          />
+        ) : null}
+      </Dialog>
+    </section>
+  );
+}
