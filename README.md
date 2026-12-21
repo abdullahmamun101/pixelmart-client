@@ -1,50 +1,58 @@
 # PixelMart Client
 
-PixelMart is a responsive digital-product marketplace for buyers, sellers, and administrators. This repository contains the Next.js App Router frontend, public marketplace pages, AI product finder, checkout flows, and role-based dashboards.
+## Project Name
+
+PixelMart — Digital Assets Marketplace (Frontend)
+
+## Purpose
+
+PixelMart Client is the Next.js web application for a digital marketplace where independent creators sell digital products such as templates, UI kits, source code, graphics, and e-books, and buyers can discover, purchase, download, and review them.
 
 ## Live URL
 
-`https://YOUR-WEB-DOMAIN.example.com`
+https://pixelmart-client-eta.vercel.app
 
-## Client features
+## Key Features
 
-- Public home, product search/details, reviews, about, contact, privacy, terms, and profile pages.
-- Buyers: cart, Stripe checkout, purchases, downloads, reviews, profile, and overview dashboard.
-- Sellers: product management, seller application, sales, earnings, reviews, public profile, and charts.
-- Admins: user, product, category, order, payment, review, and analytics dashboards.
-- Shared UI: responsive Navbar/Footer, loading and empty states, sonner notifications, image upload, and AI Product Finder.
+- **Public Marketplace & Discovery:** Homepage with featured, trending, and recently added products, featured creators, customer reviews, search, category browsing, product details, and seller storefronts.
+- **AI Product Finder:** Natural-language product recommendation section on the homepage and dedicated `/ai-recommendations` page.
+- **Authentication & Role-Based Access:** Email/password login and registration, Google OAuth sign-in, session callback handling, and unauthorized access protection powered by Better Auth.
+- **Shopping Cart & Checkout:** Cart management, Stripe checkout flow, and dedicated payment success, cancel, and failed pages.
+- **Seller Application Flow:** Buyers can apply to become sellers through the `/become-seller` page.
+- **Buyer Dashboard:** Manage profile, view purchases and downloads, and submit/manage product reviews.
+- **Seller Dashboard:** Add, edit, and manage products, track sales and earnings, review customer feedback, and manage seller profile.
+- **Admin Dashboard:** Manage users, seller applications, categories, products, orders, payments, and reviews.
+- **UI & Experience:** Responsive layout, dark/light/system theme toggle, toast notifications, animated transitions, and analytics charts via Recharts.
+- **Informational & Legal Pages:** About, Contact, Privacy Policy, and Terms & Conditions pages.
 
-## Technology and packages
+## NPM Packages Used
 
-- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, and Turbopack.
-- Runtime packages: `@base-ui/react`, `better-auth`, `class-variance-authority`, `cn`, `lucide-react`, `motion`, `next`, `next-themes`, `react`, `react-dom`, `recharts`, `shadcn`, `sonner`, `tw-animate-css`.
-- Development packages: `@tailwindcss/turbopack`, `@types/node`, `@types/react`, `@types/react-dom`, `eslint`, `eslint-config-next`, `tailwindcss`, `typescript`.
+### Dependencies
 
-## Environment variables
+- `@base-ui/react`
+- `@fontsource-variable/inter`
+- `@fontsource-variable/plus-jakarta-sans`
+- `better-auth`
+- `class-variance-authority`
+- `cn`
+- `lucide-react`
+- `motion`
+- `next`
+- `next-themes`
+- `react`
+- `react-dom`
+- `recharts`
+- `shadcn`
+- `sonner`
+- `tw-animate-css`
 
-Set `NEXT_PUBLIC_API_URL` to the deployed Express API origin. `.env.example` contains the variable name only. Do not put server secrets in the client environment.
+### Dev Dependencies
 
-## Local development
-
-```bash
-npm install
-copy .env.example .env.local
-npm run dev
-```
-
-The client normally runs on `http://localhost:3000`. Next.js rewrites `/api/*` to `${NEXT_PUBLIC_API_URL}/api/*`, preserving browser cookies for the API. Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` before release.
-
-## Authentication
-
-Better Auth owns the browser session. Client API calls use `credentials: "include"`; the Express backend verifies the session cookie with `verifyToken`, then applies role middleware and ownership checks. The client never receives Better Auth secrets, Stripe secret keys, Cloudinary API secrets, or the AI provider key.
-
-## Four major implementation challenges
-
-1. Building a role-aware marketplace shell and protected buyer, seller, and admin dashboards.
-2. Connecting cart, checkout, paid orders, downloads, and recent-download activity to the API.
-3. Providing responsive review, moderation, profile, analytics, loading, empty, and error states.
-4. Integrating the safe AI product finder with approved-only recommendations and normal-search fallback.
-
-## Admin setup
-
-Configure an administrator through the server promotion script using the placeholder `YOUR_ADMIN_EMAIL`; never add real credentials to this repository.
+- `@tailwindcss/turbopack`
+- `@types/node`
+- `@types/react`
+- `@types/react-dom`
+- `eslint`
+- `eslint-config-next`
+- `tailwindcss`
+- `typescript`
