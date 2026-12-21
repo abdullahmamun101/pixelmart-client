@@ -31,6 +31,7 @@ export default function Navbar() {
   const links: NavItem[] = [
     { href: "/", label: "Home" },
     { href: "/products", label: "Explore Products" },
+    { href: "/about", label: "About Us" },
     ...(canBecomeSeller ? [{ href: becomeSellerHref, label: "Become a Seller", match: "/become-seller" }] : []),
     ...(dashboardHref && dashboardLabel ? [{ href: dashboardHref, label: dashboardLabel }] : []),
   ];
@@ -48,7 +49,7 @@ export default function Navbar() {
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 rounded-full border border-border bg-card/80 px-3 py-2 shadow-sm backdrop-blur-xl sm:px-4">
         <Logo className="pl-1" />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-          {links.map((item) => { const active = isActive(item); return <Link key={item.label} href={item.href} className={cn("relative rounded-full px-4 py-2 text-sm font-medium transition-colors", active ? "text-primary-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground")}>
+          {links.map((item) => { const active = isActive(item); return <Link key={item.label} href={item.href} className={cn("relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors xl:px-4", active ? "text-primary-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground")}>
             {active ? <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} /> : null}<span className="relative">{item.label}</span>
           </Link>; })}
         </nav>
